@@ -1,0 +1,17 @@
+{
+    "name": "novasense",
+    "version": "0.1.0",
+    "description": "NovaSense 感知网络 — 设备管理、实时可视化、AI分析",
+    "author": "EasyKai",
+    "depends_on": [],
+    "enabled": true,
+    "config": {
+        "vps_host": "100.124.0.103",
+        "vps_rtmp_port": 1935,
+        "vps_hls_port": 8888,
+        "rtmp_push_template": "live/{device_id}",
+        "push_default_width": 1280,
+        "push_default_height": 720,
+        "push_default_bitrate": "2000k"
+    }
+}

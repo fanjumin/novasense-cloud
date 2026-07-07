@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#00c8ff">
+<link rel="manifest" href="manifest.json">
+<title>NetCam Viewer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,sans-serif;background:#0a0e14;color:#d0d8e0}
+#grid{display:grid;grid-template-columns:1fr;gap:4px;padding:4px}
+@media(min-width:600px){#grid{grid-template-columns:1fr 1fr}}
+.card{background:#0a121a;border:1px solid #1a2a3a;border-radius:4px;overflow:hidden}
+.card video{width:100%;aspect-ratio:16/9;background:#060a0f;display:block}
+.card .info{display:flex;padding:4px 6px;font-size:11px;gap:6px;align-items:center}
+.card .info .name{flex:1;font-weight:500}
+</style>
+</head>
+<body>
+<div id="grid"></div>
+<script>
+const API = '/plugin/novasense/api';
+async function load(){
+  var r=await fetch(API+'/devices');
+  var d=await r.json();
+  var g=document.getElementById('grid');
+  var list=d.data||d;
+  g.innerHTML=list.map(x=>'<div class="card"><video id="v-'+x.id+'" muted playsinline></video><div class="info"><span class="name">'+x.name+'</span></div></div>').join('');
+  list.forEach(x=>{
+    if(x.hls_url){
+      var v=document.getElementById('v-'+x.id);
+      if(Hls.isSupported()){var h=new Hls();h.loadSource(x.hls_url);h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,()=>v.play());window['h_'+x.id]=h}
+      else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=x.hls_url;v.play()}
+    }
+  });
+}
+load();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+</body>
+</html>
